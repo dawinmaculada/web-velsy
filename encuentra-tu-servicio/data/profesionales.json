@@ -1,5 +1,47 @@
 [
   {
+    "id": "prof_0027",
+    "slug": "decontrakte-miriam-olariaga",
+    "nombre": "Decontrakte by Miriam Olariaga",
+    "categoriaSlug": "estetica",
+    "descripcion": "Centro de estética avanzada y quiromasaje en Fuenlabrada (Madrid), dirigido por Miriam Olariaga. Tratamientos faciales, manicura, pedicura y masajes con un trato cercano y personalizado.",
+    "direccion": "Av. de las Provincias, 24",
+    "ciudad": "Fuenlabrada",
+    "provincia": "Madrid",
+    "codigoPostal": "28941",
+    "coordenadas": { "lat": 40.2958476, "lng": -3.799551 },
+    "contacto": { "telefono": "661 95 30 44", "email": null, "web": null, "instagram": null },
+    "imagenes": {
+      "logo": null,
+      "portada": "assets/profesionales/galeria/decontrakte-miriam-olariaga/fachada.jpg",
+      "galeria": [
+        "assets/profesionales/galeria/decontrakte-miriam-olariaga/fachada.jpg",
+        "assets/profesionales/galeria/decontrakte-miriam-olariaga/cabina-estetica.jpg",
+        "assets/profesionales/galeria/decontrakte-miriam-olariaga/cabina-masaje.jpg",
+        "assets/profesionales/galeria/decontrakte-miriam-olariaga/recepcion.jpg",
+        "assets/profesionales/galeria/decontrakte-miriam-olariaga/consulta.jpg",
+        "assets/profesionales/galeria/decontrakte-miriam-olariaga/pasillo.jpg"
+      ]
+    },
+    "tratamientos": ["limpieza-facial", "manicura", "pedicura", "quiromasaje", "masaje-descontracturante", "masaje-relajante"],
+    "servicios": [
+      { "tratamientoSlug": "limpieza-facial", "nombre": "Tratamientos faciales", "descripcion": "Tratamientos faciales de estética avanzada adaptados a cada tipo de piel.", "precioDesde": null, "duracionMin": null },
+      { "tratamientoSlug": "manicura", "nombre": "Manicura", "descripcion": "Cuidado y esmaltado de uñas de manos.", "precioDesde": null, "duracionMin": null },
+      { "tratamientoSlug": "pedicura", "nombre": "Pedicura", "descripcion": "Cuidado y esmaltado de uñas de pies.", "precioDesde": null, "duracionMin": null },
+      { "tratamientoSlug": "quiromasaje", "nombre": "Quiromasaje", "descripcion": "Masaje manual terapéutico.", "precioDesde": null, "duracionMin": null },
+      { "tratamientoSlug": "masaje-descontracturante", "nombre": "Masaje descontracturante", "descripcion": "Alivio de contracturas y tensión muscular.", "precioDesde": null, "duracionMin": null },
+      { "tratamientoSlug": "masaje-relajante", "nombre": "Masaje relajante", "descripcion": "Sesión de masaje para relajar cuerpo y mente.", "precioDesde": null, "duracionMin": null }
+    ],
+    "valoracion": { "media": 4.8, "numOpiniones": 95 },
+    "destacado": true,
+    "verificado": false,
+    "activo": true,
+    "horario": { "lun": "9:30–21:30", "mar": "9:30–21:30", "mie": "9:30–21:30", "jue": "9:30–21:30", "vie": "9:30–21:30", "sab": "10:00–14:00", "dom": "Cerrado" },
+    "disponibilidad": null,
+    "reserva": { "habilitada": false, "url": null, "employeeId": null },
+    "esDemo": false
+  },
+  {
     "id": "prof_0026",
     "slug": "clinica-eclipse",
     "nombre": "Clínica Eclipse",
