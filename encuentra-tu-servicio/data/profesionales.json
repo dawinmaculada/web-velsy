@@ -25,7 +25,12 @@
     },
     "tratamientos": ["limpieza-facial", "manicura", "pedicura", "quiromasaje", "masaje-descontracturante", "masaje-relajante"],
     "servicios": [
-      { "tratamientoSlug": "limpieza-facial", "nombre": "Tratamientos faciales", "descripcion": "Tratamientos faciales de estética avanzada adaptados a cada tipo de piel.", "precioDesde": null, "duracionMin": null },
+      { "tratamientoSlug": "limpieza-facial", "nombre": "Un ratito para mí", "descripcion": "¿Vas siempre corriendo? Una hora que es solo tuya: limpieza e hidratación facial.", "precioDesde": 65, "duracionMin": 60 },
+      { "tratamientoSlug": "limpieza-facial", "nombre": "¡Un chute de luz!", "descripcion": "¿Tu piel tiene cara de lunes todos los días? Tratamiento facial para devolverle la luminosidad.", "precioDesde": 140, "duracionMin": 150 },
+      { "tratamientoSlug": "limpieza-facial", "nombre": "Piel de porcelana", "descripcion": "Para pieles con textura irregular o poros muy visibles.", "precioDesde": 195, "duracionMin": 180 },
+      { "tratamientoSlug": "limpieza-facial", "nombre": "El tiempo a tu favor", "descripcion": "Cumplir años es bonito, pero mimar tu piel también: higiene profunda y cuidado antiedad.", "precioDesde": 195, "duracionMin": 180 },
+      { "tratamientoSlug": "limpieza-facial", "nombre": "Tono en armonía", "descripcion": "Para manchas y tono irregular de la piel.", "precioDesde": 165, "duracionMin": 95 },
+      { "tratamientoSlug": "limpieza-facial", "nombre": "Destellos de sol", "descripcion": "Para esos días en los que tu rostro parece cansado aunque hayas dormido.", "precioDesde": 70, "duracionMin": 60 },
       { "tratamientoSlug": "manicura", "nombre": "Manicura", "descripcion": "Cuidado y esmaltado de uñas de manos.", "precioDesde": null, "duracionMin": null },
       { "tratamientoSlug": "pedicura", "nombre": "Pedicura", "descripcion": "Cuidado y esmaltado de uñas de pies.", "precioDesde": null, "duracionMin": null },
       { "tratamientoSlug": "quiromasaje", "nombre": "Quiromasaje", "descripcion": "Masaje manual terapéutico.", "precioDesde": null, "duracionMin": null },
@@ -38,7 +43,7 @@
     "activo": true,
     "horario": { "lun": "9:30–21:30", "mar": "9:30–21:30", "mie": "9:30–21:30", "jue": "9:30–21:30", "vie": "9:30–21:30", "sab": "10:00–14:00", "dom": "Cerrado" },
     "disponibilidad": null,
-    "reserva": { "habilitada": false, "url": null, "employeeId": null },
+    "reserva": { "habilitada": true, "url": "https://app.velsy.es/book/916010ee-b984-479f-a757-54e8207f120b", "employeeId": null },
     "esDemo": false
   },
   {
