@@ -319,3 +319,22 @@ img { display: block; max-width: 100%; }
 .reclamar-box p { font-size: .9rem; line-height: 1.5; margin-bottom: 1rem; }
 .reclamar-box .btn { width: 100%; }
 .reclamar-box .reclamar-note { font-size: .78rem; color: var(--text-muted); margin: .8rem 0 0; }
+.reclamar-form { display: flex; flex-direction: column; }
+.reclamar-form label { font-size: .78rem; font-weight: 700; margin: .7rem 0 .3rem; }
+.reclamar-form label:first-child { margin-top: 0; }
+.reclamar-form .rf-opcional { font-weight: 400; color: var(--text-muted); }
+.reclamar-form input, .reclamar-form select, .reclamar-form textarea {
+  font: inherit; font-size: .9rem; color: var(--text); background: var(--card);
+  border: 1.5px solid var(--border); border-radius: 10px; padding: .6rem .75rem; width: 100%;
+}
+.reclamar-form textarea { resize: vertical; min-height: 70px; }
+.reclamar-form input:focus, .reclamar-form select:focus, .reclamar-form textarea:focus {
+  outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-faint);
+}
+.reclamar-form .btn { margin-top: 1rem; }
+.reclamar-form .btn:disabled { opacity: .6; cursor: wait; transform: none; box-shadow: none; }
+.reclamar-form .rf-trampa { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.rf-error { color: var(--danger); font-size: .82rem; font-weight: 600; margin: .8rem 0 0; }
+.reclamar-ok { border-left: 3px solid var(--ok); padding: .2rem 0 .2rem .8rem; }
+.reclamar-ok strong { color: var(--ok); }
+.reclamar-ok p { margin: .3rem 0 0; }

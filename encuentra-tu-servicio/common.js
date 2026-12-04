@@ -134,19 +134,12 @@
     return !p || p.afiliado !== false;
   }
 
-  var EMAIL_RECLAMAR = 'hola@velsy.es';
-
-  function reclamarMailHref(p) {
-    var asunto = 'Reclamar ficha: ' + p.nombre;
-    var cuerpo = 'Hola, soy el responsable de "' + p.nombre + '" (' + p.direccion + ', ' + p.ciudad + ').\n\n' +
-      'Quiero (marca lo que corresponda):\n' +
-      '[ ] Reclamar y gestionar esta ficha en Velsy\n' +
-      '[ ] Corregir algún dato\n' +
-      '[ ] Retirar la ficha\n\n' +
-      'Nombre y teléfono de contacto:\n\n' +
-      'Ficha: https://velsy.es/encuentra-tu-servicio/' + p.slug + '/';
-    return 'mailto:' + EMAIL_RECLAMAR + '?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(cuerpo);
-  }
+  /**
+   * Clave pública de Web3Forms: la misma que usa el formulario de contacto de
+   * velsy.es (index.html). Los envíos llegan al correo con el que se dio de alta
+   * la clave; para cambiar el destino se cambia en el panel de Web3Forms, no aquí.
+   */
+  var WEB3FORMS_KEY = 'ceeaf3f5-460b-468a-b6e1-2b9b97c33b90';
 
   function formatPrice(precio) {
     if (typeof precio !== 'number' || isNaN(precio)) return null;
@@ -253,7 +246,7 @@
     formatPrice: formatPrice,
     formatRating: formatRating,
     esAfiliado: esAfiliado,
-    reclamarMailHref: reclamarMailHref,
+    WEB3FORMS_KEY: WEB3FORMS_KEY,
     getUserLocation: getUserLocation,
     track: track
   };

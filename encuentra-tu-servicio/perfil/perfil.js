@@ -192,9 +192,90 @@
     }
 
     els.avisoNoAfiliado.hidden = false;
-    els.btnReclamar.href = V.reclamarMailHref(p);
-    els.btnReclamar.addEventListener('click', function () { V.track('click_claim', { professionalId: p.id, slug: p.slug }); });
+    initReclamarForm(p);
     els.reclamarSection.hidden = false;
+  }
+
+  // Formulario "Reclama esta ficha": se envía con Web3Forms, el mismo servicio
+  // que usa el formulario de contacto de velsy.es, y llega al correo asociado
+  // a esa clave. No depende de que el visitante tenga un programa de correo.
+  function initReclamarForm(p) {
+    var form = document.getElementById('reclamar-form');
+    var ok = document.getElementById('reclamar-ok');
+    var notaInicial = document.getElementById('reclamar-nota-inicial');
+    var errorEl = document.getElementById('rf-error');
+    var enviar = document.getElementById('rf-enviar');
+    var btn = els.btnReclamar;
+    var campo = function (id) { return document.getElementById('rf-' + id); };
+
+    btn.addEventListener('click', function () {
+      V.track('click_claim', { professionalId: p.id, slug: p.slug });
+      btn.hidden = true;
+      btn.setAttribute('aria-expanded', 'true');
+      notaInicial.hidden = true;
+      form.hidden = false;
+      campo('nombre').focus();
+    });
+
+    function mostrarError(msg) {
+      errorEl.textContent = msg;
+      errorEl.hidden = false;
+    }
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      errorEl.hidden = true;
+      var datos = {
+        motivo: campo('motivo').value,
+        nombre: campo('nombre').value.trim(),
+        telefono: campo('telefono').value.trim(),
+        email: campo('email').value.trim()
+      };
+      var mensaje = campo('mensaje').value.trim();
+
+      if (!datos.nombre || !datos.telefono || !datos.email) {
+        mostrarError('Rellena tu nombre, teléfono y email.');
+        return;
+      }
+      if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(datos.email)) {
+        mostrarError('Revisa el email: no parece correcto.');
+        return;
+      }
+
+      enviar.disabled = true;
+      enviar.textContent = 'Enviando…';
+
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: V.WEB3FORMS_KEY,
+          subject: datos.motivo + ': ' + p.nombre,
+          from_name: 'velsy · Reclamar ficha',
+          replyto: datos.email,
+          botcheck: campo('botcheck').checked,
+          'Qué quiere': datos.motivo,
+          'Negocio': p.nombre + ' (' + p.id + ')',
+          'Dirección del negocio': p.direccion + ', ' + p.ciudad,
+          'Ficha': 'https://velsy.es/encuentra-tu-servicio/' + p.slug + '/',
+          'Nombre': datos.nombre,
+          'Teléfono': datos.telefono,
+          'Email': datos.email,
+          'Comentarios': mensaje || '(sin comentarios)'
+        })
+      }).then(function (res) {
+        return res.json();
+      }).then(function (r) {
+        if (!r || !r.success) throw new Error((r && r.message) || 'Error');
+        V.track('claim_sent', { professionalId: p.id, slug: p.slug, motivo: datos.motivo });
+        form.hidden = true;
+        ok.hidden = false;
+      }).catch(function () {
+        enviar.disabled = false;
+        enviar.textContent = 'Enviar solicitud';
+        mostrarError('No se ha podido enviar. Revisa tu conexión e inténtalo de nuevo en unos minutos.');
+      });
+    });
   }
 
   function setMeta(id, attr, value) {

@@ -15,7 +15,7 @@
   <meta id="meta-og-description" property="og:description" content="Perfil de profesional en el marketplace de velsy." />
   <meta id="meta-og-url" property="og:url" content="https://velsy.es/encuentra-tu-servicio/" />
 
-  <link rel="stylesheet" href="/encuentra-tu-servicio/styles.css?v=8" />
+  <link rel="stylesheet" href="/encuentra-tu-servicio/styles.css?v=9" />
 </head>
 <body>
 
@@ -123,8 +123,42 @@
           <section id="reclamar-section" class="reclamar-box" hidden>
             <h2>¿Es tu negocio?</h2>
             <p>Reclama esta ficha gratis para añadir tus fotos, servicios y precios, y recibir reservas online con Velsy.</p>
-            <a class="btn btn-gold" id="btn-reclamar" href="#">Reclama esta ficha</a>
-            <p class="reclamar-note">También puedes escribirnos para corregir algún dato o pedir que retiremos la ficha.</p>
+            <button type="button" class="btn btn-gold" id="btn-reclamar" aria-expanded="false" aria-controls="reclamar-form">Reclama esta ficha</button>
+
+            <form id="reclamar-form" class="reclamar-form" hidden novalidate>
+              <label for="rf-motivo">¿Qué quieres hacer?</label>
+              <select id="rf-motivo" name="motivo">
+                <option value="Reclamar y gestionar la ficha">Reclamar y gestionar la ficha</option>
+                <option value="Corregir algún dato">Corregir algún dato</option>
+                <option value="Retirar la ficha">Retirar la ficha</option>
+              </select>
+
+              <label for="rf-nombre">Tu nombre *</label>
+              <input id="rf-nombre" name="nombre" type="text" autocomplete="name" required />
+
+              <label for="rf-telefono">Teléfono *</label>
+              <input id="rf-telefono" name="telefono" type="tel" autocomplete="tel" required />
+
+              <label for="rf-email">Email *</label>
+              <input id="rf-email" name="email" type="email" autocomplete="email" required />
+
+              <label for="rf-mensaje">Comentarios <span class="rf-opcional">(opcional)</span></label>
+              <textarea id="rf-mensaje" name="mensaje" rows="3" placeholder="Por ejemplo, qué dato hay que corregir"></textarea>
+
+              <!-- Campo trampa antispam: las personas no lo ven y los bots lo rellenan -->
+              <input type="checkbox" name="botcheck" id="rf-botcheck" class="rf-trampa" tabindex="-1" autocomplete="off" />
+
+              <p class="rf-error" id="rf-error" role="alert" hidden></p>
+              <button type="submit" class="btn btn-gold" id="rf-enviar">Enviar solicitud</button>
+              <p class="reclamar-note">Usaremos estos datos solo para contactarte sobre esta ficha.</p>
+            </form>
+
+            <div id="reclamar-ok" class="reclamar-ok" role="status" hidden>
+              <strong>¡Solicitud enviada!</strong>
+              <p>Te contactaremos en breve para comprobar que eres el responsable del negocio.</p>
+            </div>
+
+            <p class="reclamar-note" id="reclamar-nota-inicial">También puedes usarlo para corregir algún dato o pedir que retiremos la ficha.</p>
           </section>
         </aside>
       </div>
@@ -144,8 +178,8 @@
     <span>Diseñado y desarrollado por <a href="https://www.tecnovistadigital.com" target="_blank" rel="noopener noreferrer">Tecnovista Digital</a></span>
   </footer>
 
-  <script src="/encuentra-tu-servicio/common.js?v=6"></script>
+  <script src="/encuentra-tu-servicio/common.js?v=7"></script>
   <script src="/encuentra-tu-servicio/booking-service.js?v=6"></script>
-  <script src="/encuentra-tu-servicio/perfil/perfil.js?v=9"></script>
+  <script src="/encuentra-tu-servicio/perfil/perfil.js?v=10"></script>
 </body>
 </html>
