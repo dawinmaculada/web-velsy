@@ -349,6 +349,9 @@
       });
     } else {
       copy.sort(function (a, b) {
+        // Los negocios afiliados a Velsy siempre por delante de las fichas públicas.
+        var afA = V.esAfiliado(a), afB = V.esAfiliado(b);
+        if (afA !== afB) return afA ? -1 : 1;
         if (a.destacado !== b.destacado) return a.destacado ? -1 : 1;
         return (b.valoracion.media || 0) - (a.valoracion.media || 0);
       });
@@ -442,10 +445,10 @@
     return V.h('div', { class: 'map-popup' }, [
       V.h('h4', {}, [p.nombre]),
       V.h('p', { class: 'map-popup-meta' }, [(categoria ? categoria.nombre : '') + ' · ' + p.ciudad]),
-      V.h('p', { class: 'map-popup-rating' }, [
+      V.esAfiliado(p) ? V.h('p', { class: 'map-popup-rating' }, [
         rating.stars ? V.h('span', { class: 'stars' }, [rating.stars]) : null,
         rating.text
-      ]),
+      ]) : null,
       V.h('a', { class: 'btn btn-gold', href: perfilUrl }, ['Ver perfil'])
     ]);
   }
@@ -499,17 +502,30 @@
       ])
     ]);
 
+    var afiliado = V.esAfiliado(p);
     var body = [head];
-    if (p.verificado) body.push(V.h('p', { class: 'prof-verificado' }, ['✓ Verificado']));
-    body.push(V.h('p', { class: 'prof-rating' }, [
-      rating.stars ? V.h('span', { class: 'stars' }, [rating.stars]) : null,
-      rating.text
-    ]));
+    if (afiliado && p.verificado) body.push(V.h('p', { class: 'prof-verificado' }, ['✓ Verificado']));
+    if (afiliado) {
+      body.push(V.h('p', { class: 'prof-rating' }, [
+        rating.stars ? V.h('span', { class: 'stars' }, [rating.stars]) : null,
+        rating.text
+      ]));
+    } else {
+      body.push(V.h('p', { class: 'prof-no-afiliado' }, ['Ficha con información pública']));
+    }
     if (servicio) body.push(V.h('p', { class: 'prof-service' }, [servicio.nombre]));
-    if (servicio) body.push(V.h('p', { class: 'prof-price' }, [V.formatPrice(servicio.precioDesde) || 'Precio a consultar']));
+    if (servicio && afiliado) body.push(V.h('p', { class: 'prof-price' }, [V.formatPrice(servicio.precioDesde) || 'Precio a consultar']));
 
-    var tieneReservaOnline = !!(p.reserva && p.reserva.habilitada);
-    var btnReservar = tieneReservaOnline
+    var tieneReservaOnline = afiliado && !!(p.reserva && p.reserva.habilitada);
+    var telHref = !afiliado ? V.safeTelHref(p.contacto && p.contacto.telefono) : null;
+    var btnReservar = !afiliado
+      ? (telHref
+          ? V.h('a', {
+              class: 'btn btn-gold', href: telHref,
+              onclick: function () { V.track('click_phone', { professionalId: p.id }); }
+            }, ['Llamar para reservar'])
+          : null)
+      : tieneReservaOnline
       ? V.h('button', {
           type: 'button', class: 'btn btn-gold',
           onclick: function () {

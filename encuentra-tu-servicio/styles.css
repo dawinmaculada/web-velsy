@@ -303,3 +303,19 @@ img { display: block; max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .prof-card { transition: none; }
 }
+
+/* ── Fichas no afiliadas (datos públicos, negocio aún no cliente de Velsy) ── */
+.prof-no-afiliado { font-size: .78rem; color: var(--text-muted); }
+.aviso-no-afiliado {
+  margin-top: 2rem; padding: 1rem 1.2rem; border-radius: var(--r);
+  background: var(--surface); color: var(--text-muted); font-size: .85rem; line-height: 1.55;
+}
+.aviso-no-afiliado a { color: var(--gold-hover); }
+.reclamar-box {
+  margin-top: 1.5rem; padding: 1.4rem; border-radius: var(--r);
+  border: 1.5px dashed var(--gold); background: var(--gold-faint);
+}
+.reclamar-box h2 { margin-bottom: .5rem; }
+.reclamar-box p { font-size: .9rem; line-height: 1.5; margin-bottom: 1rem; }
+.reclamar-box .btn { width: 100%; }
+.reclamar-box .reclamar-note { font-size: .78rem; color: var(--text-muted); margin: .8rem 0 0; }

@@ -124,6 +124,30 @@
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
+  /**
+   * Un negocio "no afiliado" es una ficha creada por Velsy con datos públicos
+   * de un negocio que todavía no es cliente. Se marca con
+   * "afiliado": false en profesionales.json; si el campo no existe, se trata
+   * como afiliado (así las fichas antiguas no cambian).
+   */
+  function esAfiliado(p) {
+    return !p || p.afiliado !== false;
+  }
+
+  var EMAIL_RECLAMAR = 'hola@velsy.es';
+
+  function reclamarMailHref(p) {
+    var asunto = 'Reclamar ficha: ' + p.nombre;
+    var cuerpo = 'Hola, soy el responsable de "' + p.nombre + '" (' + p.direccion + ', ' + p.ciudad + ').\n\n' +
+      'Quiero (marca lo que corresponda):\n' +
+      '[ ] Reclamar y gestionar esta ficha en Velsy\n' +
+      '[ ] Corregir algún dato\n' +
+      '[ ] Retirar la ficha\n\n' +
+      'Nombre y teléfono de contacto:\n\n' +
+      'Ficha: https://velsy.es/encuentra-tu-servicio/' + p.slug + '/';
+    return 'mailto:' + EMAIL_RECLAMAR + '?subject=' + encodeURIComponent(asunto) + '&body=' + encodeURIComponent(cuerpo);
+  }
+
   function formatPrice(precio) {
     if (typeof precio !== 'number' || isNaN(precio)) return null;
     return 'Desde ' + precio.toString().replace('.', ',') + ' €';
@@ -228,6 +252,8 @@
     haversineKm: haversineKm,
     formatPrice: formatPrice,
     formatRating: formatRating,
+    esAfiliado: esAfiliado,
+    reclamarMailHref: reclamarMailHref,
     getUserLocation: getUserLocation,
     track: track
   };

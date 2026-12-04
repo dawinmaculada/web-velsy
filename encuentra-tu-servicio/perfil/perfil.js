@@ -60,7 +60,10 @@
     horarioList: document.getElementById('horario-list'),
     mapaSection: document.getElementById('mapa-section'),
     mapaEmbed: document.getElementById('mapa-embed'),
-    btnReservar: document.getElementById('btn-reservar-cita')
+    btnReservar: document.getElementById('btn-reservar-cita'),
+    avisoNoAfiliado: document.getElementById('aviso-no-afiliado'),
+    reclamarSection: document.getElementById('reclamar-section'),
+    btnReclamar: document.getElementById('btn-reclamar')
   };
 
   if (!slug) { showNotFound(); }
@@ -127,9 +130,11 @@
     els.logo.src = assetPath(p.imagenes.logo) || V.avatarDataUri(p.nombre, { size: 128 });
     V.withImageFallback(els.logo, p.nombre, 'logo');
 
+    var afiliado = V.esAfiliado(p);
     els.nombre.textContent = p.nombre;
-    if (p.verificado) els.verificado.hidden = false;
-    els.rating.textContent = (rating.stars ? rating.stars + ' ' : '') + rating.text;
+    if (afiliado && p.verificado) els.verificado.hidden = false;
+    if (afiliado) els.rating.textContent = (rating.stars ? rating.stars + ' ' : '') + rating.text;
+    else els.rating.hidden = true;
     els.ubicacion.textContent = '📍 ' + p.ciudad + (p.provincia && p.provincia !== p.ciudad ? ' (' + p.provincia + ')' : '');
     els.descripcion.textContent = p.descripcion;
 
@@ -139,8 +144,10 @@
     renderHorario(p);
     renderMapa(p);
 
-    var tieneReservaOnline = !!(p.reserva && p.reserva.habilitada);
-    if (tieneReservaOnline) {
+    var tieneReservaOnline = afiliado && !!(p.reserva && p.reserva.habilitada);
+    if (!afiliado) {
+      renderNoAfiliado(p);
+    } else if (tieneReservaOnline) {
       els.btnReservar.addEventListener('click', function () {
         window.VelsyBooking.iniciarReserva({ professionalId: p.id }, p).then(function (r) {
           if (r.status === 'not_available') {
@@ -165,6 +172,31 @@
     V.track('view_professional', { professionalId: p.id, slug: p.slug });
   }
 
+  // Ficha creada con datos públicos de un negocio que aún no es cliente de Velsy:
+  // sin reserva online (se llama al negocio), aviso de origen de los datos y
+  // opción de reclamar, corregir o retirar la ficha por email.
+  function renderNoAfiliado(p) {
+    var cta = els.btnReservar.parentNode;
+    var note = cta.querySelector('.profile-cta-note');
+    var telHref = V.safeTelHref(p.contacto.telefono);
+    if (telHref) {
+      var llamar = V.h('a', {
+        class: 'btn btn-gold btn-lg', href: telHref,
+        onclick: function () { V.track('click_phone', { professionalId: p.id }); }
+      }, ['Llamar para reservar']);
+      cta.replaceChild(llamar, els.btnReservar);
+      note.textContent = 'Este negocio no tiene reserva online en Velsy. Llama para pedir cita.';
+    } else {
+      els.btnReservar.hidden = true;
+      note.textContent = 'Este negocio no tiene reserva online en Velsy.';
+    }
+
+    els.avisoNoAfiliado.hidden = false;
+    els.btnReclamar.href = V.reclamarMailHref(p);
+    els.btnReclamar.addEventListener('click', function () { V.track('click_claim', { professionalId: p.id, slug: p.slug }); });
+    els.reclamarSection.hidden = false;
+  }
+
   function setMeta(id, attr, value) {
     var el = document.getElementById(id);
     if (el) el.setAttribute(attr, value);
@@ -176,10 +208,11 @@
       els.serviciosList.appendChild(V.h('p', {}, ['Este profesional todavía no ha publicado servicios.']));
       return;
     }
-    var tieneReservaOnline = !!(p.reserva && p.reserva.habilitada);
+    var afiliado = V.esAfiliado(p);
+    var tieneReservaOnline = afiliado && !!(p.reserva && p.reserva.habilitada);
     p.servicios.forEach(function (s) {
-      var precio = V.formatPrice(s.precioDesde) || 'Precio a consultar';
-      var accion = tieneReservaOnline
+      var precio = afiliado ? (V.formatPrice(s.precioDesde) || 'Precio a consultar') : null;
+      var accion = !afiliado ? null : tieneReservaOnline
         ? V.h('button', {
             type: 'button', class: 'btn btn-ghost',
             onclick: function () {
@@ -192,12 +225,12 @@
       var item = V.h('div', { class: 'servicio-item' }, [
         V.h('div', { class: 'servicio-info' }, [
           V.h('h3', {}, [s.nombre]),
-          V.h('p', {}, [s.descripcion + (s.duracionMin ? ' · ' + s.duracionMin + ' min' : '')])
+          s.descripcion ? V.h('p', {}, [s.descripcion + (s.duracionMin ? ' · ' + s.duracionMin + ' min' : '')]) : null
         ]),
-        V.h('div', { style: 'display:flex;align-items:center;gap:.8rem' }, [
+        afiliado ? V.h('div', { style: 'display:flex;align-items:center;gap:.8rem' }, [
           V.h('span', { class: 'servicio-precio' }, [precio]),
           accion
-        ])
+        ]) : null
       ]);
       els.serviciosList.appendChild(item);
     });
@@ -289,7 +322,7 @@
     if (p.contacto.telefono) schema.telephone = p.contacto.telefono;
     var webUrl = V.safeUrl(p.contacto.web);
     if (webUrl) schema.url = webUrl;
-    if (p.valoracion && p.valoracion.numOpiniones) {
+    if (V.esAfiliado(p) && p.valoracion && p.valoracion.numOpiniones) {
       schema.aggregateRating = { '@type': 'AggregateRating', ratingValue: p.valoracion.media, reviewCount: p.valoracion.numOpiniones };
     }
     var script = document.createElement('script');
