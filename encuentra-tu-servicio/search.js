@@ -645,34 +645,56 @@
     var servicio = cheapestServicio(p);
     var fallback = V.avatarDataUri(p.nombre, { variant: 'cover', size: 160 });
 
+    var tieneReservaOnline = afiliado && !!(p.reserva && p.reserva.habilitada);
+
     var extra = [];
     if (afiliado) {
       if (rating.stars) extra.push(V.h('span', { class: 'mini-card-rating' }, ['★ ' + rating.text]));
       var precio = servicio ? V.formatPrice(servicio.precioDesde) : null;
       if (precio) extra.push(V.h('span', { class: 'mini-card-price' }, [precio]));
-      if (p.reserva && p.reserva.habilitada) extra.push(V.h('span', { class: 'mini-card-reserva' }, ['Reserva online']));
     } else {
       extra.push(V.h('span', {}, ['Ficha con información pública']));
     }
 
-    return V.h('a', {
-      class: 'mini-card', href: perfilUrl,
+    function trackPerfil() { V.track('view_professional', { professionalId: p.id, slug: p.slug, vista: 'mapa' }); }
+
+    var acciones = [
+      V.h('a', { class: 'btn btn-ghost', href: perfilUrl, onclick: trackPerfil }, ['Ver perfil'])
+    ];
+    if (tieneReservaOnline) {
+      acciones.push(V.h('button', {
+        type: 'button', class: 'btn btn-gold',
+        onclick: function () {
+          window.VelsyBooking.iniciarReserva({ professionalId: p.id, serviceId: servicio ? servicio.tratamientoSlug : null }, p)
+            .then(function (r) {
+              if (r.status === 'not_available') {
+                V.toast('Reserva online próximamente. Entra en el perfil para ver el teléfono y contactar directamente.');
+              }
+            });
+        }
+      }, ['Reservar online']));
+    }
+
+    return V.h('article', {
+      class: 'mini-card',
       onmouseenter: function () { resaltarPin(p, true); },
       onmouseleave: function () { resaltarPin(p, false); },
-      onfocus: function () { resaltarPin(p, true); },
-      onblur: function () { resaltarPin(p, false); },
-      onclick: function () { V.track('view_professional', { professionalId: p.id, slug: p.slug, vista: 'mapa' }); }
+      onfocusin: function () { resaltarPin(p, true); },
+      onfocusout: function () { resaltarPin(p, false); }
     }, [
-      V.h('img', {
-        src: p.imagenes.portada || p.imagenes.logo || fallback, alt: '', loading: 'lazy',
-        style: p.imagenes.portada && p.imagenes.enfoque ? ('object-position:' + p.imagenes.enfoque) : null,
-        onerror: function (e) { if (e.target.src !== fallback) e.target.src = fallback; }
-      }, []),
+      V.h('a', { class: 'mini-card-img', href: perfilUrl, tabindex: '-1', 'aria-hidden': 'true', onclick: trackPerfil }, [
+        V.h('img', {
+          src: p.imagenes.portada || p.imagenes.logo || fallback, alt: '', loading: 'lazy',
+          style: p.imagenes.portada && p.imagenes.enfoque ? ('object-position:' + p.imagenes.enfoque) : null,
+          onerror: function (e) { if (e.target.src !== fallback) e.target.src = fallback; }
+        }, [])
+      ]),
       V.h('div', { class: 'mini-card-body' }, [
-        V.h('h3', {}, [p.nombre]),
+        V.h('h3', {}, [V.h('a', { href: perfilUrl, onclick: trackPerfil }, [p.nombre])]),
         V.h('p', { class: 'mini-card-meta' }, [(categoria ? categoria.nombre : '') + ' · ' + p.ciudad]),
-        V.h('p', { class: 'mini-card-extra' }, extra)
-      ])
+        extra.length ? V.h('p', { class: 'mini-card-extra' }, extra) : null
+      ]),
+      V.h('div', { class: 'mini-card-actions' }, acciones)
     ]);
   }
 
