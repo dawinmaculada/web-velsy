@@ -472,7 +472,7 @@
     "activo": true,
     "horario": { "lun": "10:00–18:00", "mar": "10:00–18:00", "mie": "10:00–18:00", "jue": "10:00–18:00", "vie": "10:00–19:00", "sab": "10:00–14:00", "dom": "Cerrado" },
     "disponibilidad": null,
-    "reserva": { "habilitada": true, "url": "https://booksy.com/es-es/103163_mimmum-experiencia-de-bienestar-peluqueria-en-madrid_peluqueria_53009_madrid", "employeeId": null },
+    "reserva": { "habilitada": false, "url": "", "employeeId": null },
     "esDemo": false
   },
   {
@@ -697,7 +697,7 @@
     "activo": true,
     "horario": { "lun": "Horario no publicado", "mar": "Horario no publicado", "mie": "Horario no publicado", "jue": "Horario no publicado", "vie": "Horario no publicado", "sab": "Horario no publicado", "dom": "Horario no publicado" },
     "disponibilidad": null,
-    "reserva": { "habilitada": true, "url": "https://appindalo.vercel.app/book/3e67be69-ebeb-432f-8a9c-2bad61e1ea79", "employeeId": null },
+    "reserva": { "habilitada": false, "url": "", "employeeId": null },
     "esDemo": false
   },
   {
@@ -899,142 +899,7 @@
     "reserva": { "habilitada": false, "url": null, "employeeId": null },
     "esDemo": false
   },
-  
-  {
-    "id": "prof_0003",
-    "slug": "peluqueria-rizos",
-    "nombre": "Peluqueria Rizos",
-    "categoriaSlug": "peluqueria",
-    "descripcion": "",
-    "direccion": "Plaza Demostración, 5",
-    "ciudad": "Talavera de la Reina",
-    "provincia": "Toledo",
-    "codigoPostal": "45600",
-    "coordenadas": { "lat": 39.9625, "lng": -4.8290 },
-    "contacto": { "telefono": "900 100 003", "email": "centro03@demo.velsy.es", "web": null, "instagram": "velsydemo" },
-    "imagenes": { "logo": "assets/profesionales/logos/logo-rizos.jpg", "portada": "assets/profesionales/logos/logo-rizos.jpg", "galeria": [] },
-    "tratamientos": ["corte-de-pelo", "coloracion", "mechas", "peinado-eventos"],
-    "servicios": [
-      { "tratamientoSlug": "corte-de-pelo", "nombre": "Corte de pelo", "descripcion": "Corte adaptado a tu tipo de cabello." },
-      { "tratamientoSlug": "coloracion", "nombre": "Coloración completa", "descripcion": "Color de raíz a puntas con producto profesional."},
-      { "tratamientoSlug": "peinado-eventos", "nombre": "Peinado de eventos", "descripcion": "Peinado para bodas, comuniones y celebraciones." }
-    ],
-    "valoracion": { "media": 4.5, "numOpiniones": 9 },
-    "destacado": true,
-    "verificado": false,
-    "activo": true,
-    "horario": { "lun": "Cerrado", "mar": "09:30–13:30, 16:30–20:00", "mie": "09:30–13:30, 16:30–20:00", "jue": "09:30–13:30, 16:30–20:00", "vie": "09:30–13:30, 16:30–20:00", "sab": "09:00–14:00", "dom": "Cerrado" },
-    "disponibilidad": null,
-    "reserva": { "habilitada": true, "url": null, "employeeId": null },
-    "esDemo": false
-  },
-  {
-    "id": "prof_0004",
-    "slug": "centro-demo-velsy-04",
-    "nombre": "Centro Demo Velsy 04",
-    "categoriaSlug": "masajes-bienestar",
-    "descripcion": "Perfil de demostración. Centro de masajes terapéuticos y relajantes en el centro de Toledo.",
-    "direccion": "Cuesta Demostración, 8",
-    "ciudad": "Toledo",
-    "provincia": "Toledo",
-    "codigoPostal": "45001",
-    "coordenadas": { "lat": 39.8600, "lng": -4.0280 },
-    "contacto": { "telefono": "900 100 004", "email": "centro04@demo.velsy.es", "web": "https://velsy.es", "instagram": null },
-    "imagenes": { "logo": null, "portada": null, "galeria": [] },
-    "tratamientos": ["masaje-descontracturante", "masaje-relajante", "drenaje-linfatico"],
-    "servicios": [
-      { "tratamientoSlug": "masaje-relajante", "nombre": "Masaje relajante 60 min", "descripcion": "Masaje corporal completo con aceites esenciales.", "precioDesde": 40, "duracionMin": 60 },
-      { "tratamientoSlug": "masaje-descontracturante", "nombre": "Masaje descontracturante", "descripcion": "Masaje de tejido profundo para contracturas.", "precioDesde": 45, "duracionMin": 50 }
-    ],
-    "valoracion": { "media": 4.2, "numOpiniones": 5 },
-    "destacado": false,
-    "verificado": false,
-    "activo": true,
-    "horario": { "lun": "11:00–20:00", "mar": "11:00–20:00", "mie": "11:00–20:00", "jue": "11:00–20:00", "vie": "11:00–20:00", "sab": "11:00–15:00", "dom": "Cerrado" },
-    "disponibilidad": null,
-    "reserva": { "habilitada": false, "url": null, "employeeId": null },
-    "esDemo": true
-  },
-  
-  {
-    "id": "prof_0006",
-    "slug": "centro-demo-velsy-06",
-    "nombre": "Centro Demo Velsy 06",
-    "categoriaSlug": "estetica",
-    "descripcion": "Perfil de demostración. Centro de estética integral con servicios de manicura y pedicura.",
-    "direccion": "Calle Demostración, 47",
-    "ciudad": "Valencia",
-    "provincia": "Valencia",
-    "codigoPostal": "46002",
-    "coordenadas": { "lat": 39.4720, "lng": -0.3750 },
-    "contacto": { "telefono": "900 100 006", "email": "centro06@demo.velsy.es", "web": null, "instagram": null },
-    "imagenes": { "logo": null, "portada": null, "galeria": [] },
-    "tratamientos": ["manicura", "pedicura", "depilacion-laser"],
-    "servicios": [
-      { "tratamientoSlug": "manicura", "nombre": "Manicura completa", "descripcion": "Manicura con esmaltado semipermanente.", "precioDesde": 20, "duracionMin": 40 },
-      { "tratamientoSlug": "pedicura", "nombre": "Pedicura completa", "descripcion": "Pedicura spa con esmaltado.", "precioDesde": 25, "duracionMin": 45 }
-    ],
-    "valoracion": { "media": 4.3, "numOpiniones": 12 },
-    "destacado": false,
-    "verificado": true,
-    "activo": true,
-    "horario": { "lun": "10:00–19:00", "mar": "10:00–19:00", "mie": "10:00–19:00", "jue": "10:00–19:00", "vie": "10:00–19:00", "sab": "10:00–14:00", "dom": "Cerrado" },
-    "disponibilidad": null,
-    "reserva": { "habilitada": false, "url": null, "employeeId": null },
-    "esDemo": true
-  },
-  {
-    "id": "prof_0007",
-    "slug": "centro-demo-velsy-07",
-    "nombre": "Centro Demo Velsy 07",
-    "categoriaSlug": "osteopatia",
-    "descripcion": "Perfil de demostración. Gabinete de osteopatía craneosacral y estructural en Talavera de la Reina.",
-    "direccion": "Ronda Demostración, 3",
-    "ciudad": "Talavera de la Reina",
-    "provincia": "Toledo",
-    "codigoPostal": "45601",
-    "coordenadas": { "lat": 39.9650, "lng": -4.8340 },
-    "contacto": { "telefono": "900 100 007", "email": "centro07@demo.velsy.es", "web": "https://velsy.es", "instagram": null },
-    "imagenes": { "logo": null, "portada": null, "galeria": [] },
-    "tratamientos": ["osteopatia-craneosacral", "osteopatia-estructural"],
-    "servicios": [
-      { "tratamientoSlug": "osteopatia-craneosacral", "nombre": "Sesión craneosacral", "descripcion": "Técnica manual suave orientada al sistema nervioso.", "precioDesde": 48, "duracionMin": 50 }
-    ],
-    "valoracion": { "media": 4.0, "numOpiniones": 3 },
-    "destacado": false,
-    "verificado": false,
-    "activo": true,
-    "horario": { "lun": "16:00–20:00", "mar": "16:00–20:00", "mie": "16:00–20:00", "jue": "16:00–20:00", "vie": "16:00–20:00", "sab": "Cerrado", "dom": "Cerrado" },
-    "disponibilidad": null,
-    "reserva": { "habilitada": false, "url": null, "employeeId": null },
-    "esDemo": true
-  },
-  {
-    "id": "prof_0008",
-    "slug": "centro-demo-velsy-08",
-    "nombre": "Centro Demo Velsy 08",
-    "categoriaSlug": "peluqueria",
-    "descripcion": "Perfil de demostración inactivo. Se utiliza para comprobar que los perfiles no activos no aparecen en los resultados de búsqueda.",
-    "direccion": "Calle Demostración, 99",
-    "ciudad": "Madrid",
-    "provincia": "Madrid",
-    "codigoPostal": "28001",
-    "coordenadas": { "lat": 40.4200, "lng": -3.7050 },
-    "contacto": { "telefono": "900 100 008", "email": "centro08@demo.velsy.es", "web": null, "instagram": null },
-    "imagenes": { "logo": null, "portada": null, "galeria": [] },
-    "tratamientos": ["corte-de-pelo"],
-    "servicios": [
-      { "tratamientoSlug": "corte-de-pelo", "nombre": "Corte de pelo", "descripcion": "Corte de pelo estándar.", "precioDesde": 15, "duracionMin": 30 }
-    ],
-    "valoracion": { "media": 0, "numOpiniones": 0 },
-    "destacado": false,
-    "verificado": false,
-    "activo": false,
-    "horario": { "lun": "Cerrado", "mar": "Cerrado", "mie": "Cerrado", "jue": "Cerrado", "vie": "Cerrado", "sab": "Cerrado", "dom": "Cerrado" },
-    "disponibilidad": null,
-    "reserva": { "habilitada": false, "url": null, "employeeId": null },
-    "esDemo": true
-  },
+    
   {
     "id": "prof_0028",
     "slug": "centro-de-estetica-villalba-madrid",
