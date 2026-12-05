@@ -34,8 +34,15 @@
     stateError: document.getElementById('state-error'),
     resultsGrid: document.getElementById('results-grid'),
     categoriaChips: document.getElementById('categoria-chips'),
-    mapaWrap: document.getElementById('results-mapa-wrap'),
-    mapaEl: document.getElementById('results-mapa')
+    btnVistaLista: document.getElementById('btn-vista-lista'),
+    btnVistaMapa: document.getElementById('btn-vista-mapa'),
+    vistaMapa: document.getElementById('vista-mapa'),
+    mapaEl: document.getElementById('results-mapa'),
+    mapaLista: document.getElementById('mapa-lista'),
+    mapaMsg: document.getElementById('mapa-msg'),
+    mapaIrForm: document.getElementById('mapa-ir-form'),
+    mapaIrInput: document.getElementById('mapa-ir-input'),
+    mapaBtnUbicacion: document.getElementById('mapa-btn-ubicacion')
   };
 
   var DATA = { categorias: [], tratamientos: [], profesionales: [] };
@@ -51,15 +58,22 @@
     valoracionMin: '',
     soloDisponibilidad: false,
     orden: 'relevancia',
+    vista: 'lista',
     userCoords: null
   };
   var hasSearched = false;
 
-  // ── Mapa de resultados (Leaflet + OpenStreetMap) ────────────────────
+  // ── Vista mapa (Leaflet + OpenStreetMap, agrupación con Leaflet.markercluster) ──
   // window.L puede no existir si el CDN de Leaflet no ha cargado (sin conexión,
-  // bloqueador de contenido, etc.): el mapa se oculta sin más, nunca rompe la búsqueda.
+  // bloqueador de contenido, etc.): el botón "Mapa" se oculta y el buscador sigue
+  // funcionando en modo lista. Si solo falla markercluster, los pines se pintan sin agrupar.
+  var ESPANA_CENTRO = [40.2, -3.7];
   var mapInstance = null;
-  var mapMarkers = [];
+  var markerLayer = null;
+  var markersById = {};
+  var mapCandidatos = [];   // resultados filtrados (sin filtro de ubicación) que se pintan en el mapa
+  var userMarker = null;
+  var geocodeCache = {};
 
   // ── Carga de datos ───────────────────────────────────────────────────
   Promise.all([
@@ -76,8 +90,10 @@
     buildCategoriaChips();
     buildTratamientoFilterOptions();
     applyStateFromURL();
+    if (!window.L) { els.btnVistaMapa.hidden = true; state.vista = 'lista'; }
+    setVista(state.vista);
     renderDestacados();
-    runSearch({ fromInit: true });
+    runSearch({ fromInit: true, recentrar: true });
   }).catch(function () {
     show(els.stateError);
   });
@@ -119,6 +135,7 @@
     state.valoracionMin = params.get('valoracion') || '';
     state.soloDisponibilidad = params.get('disponibilidad') === '1';
     state.orden = params.get('orden') || 'relevancia';
+    state.vista = params.get('vista') === 'mapa' ? 'mapa' : 'lista';
 
     if (state.tratamiento) els.qTratamiento.value = state.tratamiento;
     if (state.ciudad) els.qUbicacion.value = state.ciudad;
@@ -145,6 +162,7 @@
     if (state.valoracionMin) params.set('valoracion', state.valoracionMin);
     if (state.soloDisponibilidad) params.set('disponibilidad', '1');
     if (state.orden && state.orden !== 'relevancia') params.set('orden', state.orden);
+    if (state.vista === 'mapa') params.set('vista', 'mapa');
     var qs = params.toString();
     var newUrl = window.location.pathname + (qs ? '?' + qs : '');
     window.history.replaceState(null, '', newUrl);
@@ -210,7 +228,8 @@
       state.userCoords = coords;
       setGeolocMsg('Ubicación detectada. Ya puedes ordenar los resultados por cercanía.', 'is-ok');
       V.track('use_location', {});
-      if (hasSearched) runSearch();
+      if (state.vista === 'mapa') centrarEnUsuario();
+      else if (hasSearched) runSearch();
     }).catch(function (msg) {
       setGeolocMsg(msg, 'is-error');
     });
@@ -233,7 +252,7 @@
     els.fCp.value = state.cp;
     hasSearched = true;
     syncURL();
-    runSearch();
+    runSearch({ recentrar: true });
     V.track('search_service', { tratamiento: state.tratamiento, ciudad: state.ciudad, cp: state.cp });
   });
 
@@ -254,7 +273,7 @@
       if (el === els.fDisponibilidad) state.soloDisponibilidad = el.checked;
       hasSearched = true;
       syncURL();
-      runSearch();
+      runSearch({ recentrar: el === els.fCiudad || el === els.fCp });
       V.track('filter_service', { field: el.id, value: el.value !== undefined ? el.value : el.checked });
     });
   });
@@ -265,8 +284,9 @@
     els.qTratamiento.value = ''; els.qUbicacion.value = '';
     els.fTratamiento.value = ''; els.fCiudad.value = ''; els.fCp.value = '';
     els.fPrecio.value = ''; els.fValoracion.value = ''; els.fDisponibilidad.checked = false;
+    els.mapaIrInput.value = '';
     syncURL();
-    runSearch();
+    runSearch({ recentrar: true });
   });
 
   els.ordenSelect.addEventListener('change', function () {
@@ -304,11 +324,18 @@
     return (servicio && typeof servicio.precioDesde === 'number') ? servicio.precioDesde : null;
   }
 
-  function matchesFilters(p) {
-    if (!p.activo) return false;
-    if (state.categoria && p.categoriaSlug !== state.categoria) return false;
+  function matchesUbicacion(p) {
     if (state.ciudad && !V.textIncludes(p.ciudad, state.ciudad) && !V.textIncludes(p.provincia, state.ciudad)) return false;
     if (state.cp && V.normalize(p.codigoPostal).indexOf(V.normalize(state.cp)) !== 0) return false;
+    return true;
+  }
+
+  // opts.sinUbicacion: en la vista mapa la ciudad/CP no filtran, solo mueven el mapa;
+  // lo que se lista es lo que cae dentro de la zona visible.
+  function matchesFilters(p, opts) {
+    if (!p.activo) return false;
+    if (state.categoria && p.categoriaSlug !== state.categoria) return false;
+    if (!(opts && opts.sinUbicacion) && !matchesUbicacion(p)) return false;
     if (state.valoracionMin && (!p.valoracion || !p.valoracion.numOpiniones || p.valoracion.media < parseFloat(state.valoracionMin))) return false;
     if (state.soloDisponibilidad && !(p.reserva && p.reserva.habilitada)) return false;
     if (state.precioMax) {
@@ -361,13 +388,15 @@
 
   function runSearch(opts) {
     opts = opts || {};
+    if (state.vista === 'mapa') { runSearchMapa(opts); return; }
+    els.vistaMapa.hidden = true;
+
     if (!hasSearched) {
       show(els.stateInitial);
       hide(els.stateEmpty, els.stateError, els.resultsGrid);
       els.resultsControls.hidden = true;
       els.resultsTitle.textContent = 'Busca un servicio y descubre profesionales cerca de ti';
       els.destacadosSection.hidden = false;
-      els.mapaWrap.hidden = true;
       return;
     }
 
@@ -382,7 +411,6 @@
       show(els.stateEmpty);
       els.resultsGrid.hidden = true;
       els.resultsTitle.textContent = 'Sin resultados';
-      els.mapaWrap.hidden = true;
       return;
     }
 
@@ -390,53 +418,262 @@
     els.resultsGrid.innerHTML = '';
     els.resultsGrid.hidden = false;
     sorted.forEach(function (p) { els.resultsGrid.appendChild(renderCard(p)); });
-    renderMapa(sorted);
   }
 
-  // ── Mapa de resultados ───────────────────────────────────────────────
-  function renderMapa(list) {
-    var conCoords = list.filter(function (p) {
-      return p.coordenadas && typeof p.coordenadas.lat === 'number' && typeof p.coordenadas.lng === 'number';
+  // ── Vista mapa ───────────────────────────────────────────────────────
+  function setVista(vista) {
+    state.vista = vista === 'mapa' ? 'mapa' : 'lista';
+    els.btnVistaLista.setAttribute('aria-pressed', String(state.vista === 'lista'));
+    els.btnVistaMapa.setAttribute('aria-pressed', String(state.vista === 'mapa'));
+  }
+
+  els.btnVistaLista.addEventListener('click', function () {
+    if (state.vista === 'lista') return;
+    setVista('lista');
+    syncURL();
+    runSearch();
+    V.track('toggle_view', { vista: 'lista' });
+  });
+  els.btnVistaMapa.addEventListener('click', function () {
+    if (state.vista === 'mapa') return;
+    setVista('mapa');
+    syncURL();
+    runSearch({ recentrar: true });
+    V.track('toggle_view', { vista: 'mapa' });
+  });
+
+  // Buscador propio de la vista mapa: lleva el mapa a un código postal o ciudad.
+  els.mapaIrForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var ubic = els.mapaIrInput.value.trim();
+    if (/^\d{4,5}$/.test(ubic)) { state.cp = ubic; state.ciudad = ''; }
+    else { state.ciudad = ubic; state.cp = ''; }
+    els.qUbicacion.value = ubic;
+    els.fCiudad.value = state.ciudad;
+    els.fCp.value = state.cp;
+    hasSearched = true;
+    syncURL();
+    runSearch({ recentrar: true });
+    V.track('search_service', { ciudad: state.ciudad, cp: state.cp, vista: 'mapa' });
+  });
+
+  els.mapaBtnUbicacion.addEventListener('click', function () {
+    setMapaMsg('Buscando tu ubicación…', '');
+    V.getUserLocation().then(function (coords) {
+      state.userCoords = coords;
+      V.track('use_location', { vista: 'mapa' });
+      centrarEnUsuario();
+    }).catch(function (msg) {
+      setMapaMsg(msg, 'is-error');
     });
-    if (!window.L || !conCoords.length) { els.mapaWrap.hidden = true; return; }
+  });
 
-    els.mapaWrap.hidden = false;
+  function setMapaMsg(text, cls) {
+    els.mapaMsg.textContent = text || '';
+    els.mapaMsg.className = 'mapa-msg' + (cls ? ' ' + cls : '');
+  }
 
+  function tieneCoords(p) {
+    return p.coordenadas && typeof p.coordenadas.lat === 'number' && typeof p.coordenadas.lng === 'number';
+  }
+
+  function runSearchMapa(opts) {
+    if (!window.L) { els.btnVistaMapa.hidden = true; setVista('lista'); runSearch(opts); return; }
+
+    els.destacadosSection.hidden = true;
+    hide(els.stateInitial, els.stateEmpty, els.stateError, els.resultsGrid);
+    els.resultsControls.hidden = false;
+    els.vistaMapa.hidden = false;
+    if (document.activeElement !== els.mapaIrInput) els.mapaIrInput.value = state.cp || state.ciudad;
+
+    mapCandidatos = sortResults(DATA.profesionales.filter(function (p) {
+      return tieneCoords(p) && matchesFilters(p, { sinUbicacion: true });
+    }));
+
+    var primeraVez = !mapInstance;
+    ensureMap();
+    pintarMarcadores();
+    if (opts.recentrar || primeraVez) centrarMapa();
+    actualizarListaMapa();
+  }
+
+  function ensureMap() {
     if (!mapInstance) {
-      mapInstance = L.map(els.mapaEl, { scrollWheelZoom: false });
+      mapInstance = L.map(els.mapaEl, { scrollWheelZoom: true });
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
       }).addTo(mapInstance);
+      markerLayer = L.markerClusterGroup
+        ? L.markerClusterGroup({
+            showCoverageOnHover: false,
+            maxClusterRadius: 45,
+            iconCreateFunction: function (cluster) {
+              return L.divIcon({
+                className: 'map-cluster-wrap',
+                html: '<span class="map-cluster">' + cluster.getChildCount() + '</span>',
+                iconSize: L.point(40, 40)
+              });
+            }
+          })
+        : L.layerGroup();
+      markerLayer.addTo(mapInstance);
+      mapInstance.setView(ESPANA_CENTRO, 6);
+      mapInstance.on('moveend', actualizarListaMapa);
     }
+    // El contenedor estaba oculto (display:none): Leaflet necesita volver a medirlo.
+    mapInstance.invalidateSize();
+  }
 
-    mapMarkers.forEach(function (m) { mapInstance.removeLayer(m); });
-    mapMarkers = [];
-
-    conCoords.forEach(function (p) {
+  function pintarMarcadores() {
+    markerLayer.clearLayers();
+    markersById = {};
+    mapCandidatos.forEach(function (p) {
       var rating = V.formatRating(p.valoracion);
       var icon = L.divIcon({
         className: 'map-pin-wrap',
-        html: rating.stars
+        html: rating.stars && V.esAfiliado(p)
           ? '<span class="map-pin map-pin-rated"><span class="map-pin-star">★</span>' + rating.text.split(' ')[0] + '</span>'
           : '<span class="map-pin map-pin-plain"></span>',
         iconSize: null
       });
       var marker = L.marker([p.coordenadas.lat, p.coordenadas.lng], { icon: icon, title: p.nombre });
       marker.bindPopup(renderMapaPopup(p, rating), { closeButton: true, minWidth: 220 });
-      marker.addTo(mapInstance);
-      mapMarkers.push(marker);
+      markerLayer.addLayer(marker);
+      markersById[p.id] = marker;
+    });
+  }
+
+  function encuadrar(list) {
+    if (!list.length) { mapInstance.setView(ESPANA_CENTRO, 6); return; }
+    if (list.length === 1) { mapInstance.setView([list[0].coordenadas.lat, list[0].coordenadas.lng], 15); return; }
+    var bounds = L.latLngBounds(list.map(function (p) { return [p.coordenadas.lat, p.coordenadas.lng]; }));
+    mapInstance.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+  }
+
+  // Lleva el mapa a la ciudad/CP buscado: primero con los negocios que ya tenemos en
+  // esa zona y, si no hay ninguno, preguntando a OpenStreetMap (Nominatim) dónde está.
+  function centrarMapa() {
+    setMapaMsg('');
+    var ubic = state.cp || state.ciudad;
+    if (!ubic) { encuadrar(mapCandidatos); return; }
+
+    var locales = mapCandidatos.filter(matchesUbicacion);
+    if (locales.length) { encuadrar(locales); return; }
+
+    setMapaMsg('Buscando "' + ubic + '" en el mapa…', '');
+    var pedido = ubic;
+    geocodificar(state.cp, state.ciudad).then(function (c) {
+      if (state.vista !== 'mapa' || (state.cp || state.ciudad) !== pedido) return; // búsqueda ya cambiada
+      if (c) {
+        setMapaMsg('');
+        mapInstance.setView([c.lat, c.lng], state.cp ? 14 : 12);
+      } else {
+        setMapaMsg('No hemos encontrado "' + ubic + '". Mueve el mapa o prueba con otro código postal.', 'is-error');
+      }
+    });
+  }
+
+  function geocodificar(cp, ciudad) {
+    if (cp && cp.length === 4) cp = '0' + cp; // p. ej. 8001 -> 08001
+    var key = (cp || '') + '|' + (ciudad || '');
+    if (Object.prototype.hasOwnProperty.call(geocodeCache, key)) return Promise.resolve(geocodeCache[key]);
+    var params = new URLSearchParams({ format: 'json', limit: '1', countrycodes: 'es', 'accept-language': 'es' });
+    if (cp) params.set('postalcode', cp); else params.set('q', ciudad);
+    return fetch('https://nominatim.openstreetmap.org/search?' + params.toString())
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (res) {
+        var c = (res && res[0]) ? { lat: parseFloat(res[0].lat), lng: parseFloat(res[0].lon) } : null;
+        geocodeCache[key] = c;
+        return c;
+      })
+      .catch(function () { return null; });
+  }
+
+  function centrarEnUsuario() {
+    if (!mapInstance || !state.userCoords) return;
+    var ll = [state.userCoords.lat, state.userCoords.lng];
+    if (userMarker) userMarker.setLatLng(ll);
+    else {
+      userMarker = L.circleMarker(ll, { radius: 8, color: '#fff', weight: 3, fillColor: '#2a7de1', fillOpacity: 1 })
+        .bindTooltip('Estás aquí').addTo(mapInstance);
+    }
+    setMapaMsg('');
+    mapInstance.setView(ll, 14);
+  }
+
+  function actualizarListaMapa() {
+    if (!mapInstance || state.vista !== 'mapa') return;
+    var bounds = mapInstance.getBounds();
+    var visibles = mapCandidatos.filter(function (p) {
+      return bounds.contains([p.coordenadas.lat, p.coordenadas.lng]);
     });
 
-    if (conCoords.length === 1) {
-      mapInstance.setView([conCoords[0].coordenadas.lat, conCoords[0].coordenadas.lng], 14);
-    } else {
-      var bounds = L.latLngBounds(conCoords.map(function (p) { return [p.coordenadas.lat, p.coordenadas.lng]; }));
-      mapInstance.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
+    els.resultsTitle.textContent = visibles.length
+      ? visibles.length + (visibles.length === 1 ? ' profesional en esta zona' : ' profesionales en esta zona')
+      : 'Ningún profesional en esta zona';
+
+    els.mapaLista.innerHTML = '';
+    if (!visibles.length) {
+      els.mapaLista.appendChild(V.h('div', { class: 'mapa-lista-vacia' }, [
+        V.h('p', {}, [mapCandidatos.length
+          ? 'No hay negocios en la zona que estás viendo. Aleja o mueve el mapa para ver más.'
+          : 'Ningún profesional coincide con estos filtros.']),
+        mapCandidatos.length
+          ? V.h('button', { type: 'button', class: 'btn btn-ghost', onclick: function () { encuadrar(mapCandidatos); } }, ['Ver todos en el mapa'])
+          : null
+      ]));
+      return;
     }
-    // El contenedor está en `hidden` (display:none) hasta este punto, así que Leaflet
-    // no pudo medir su tamaño real al crearlo: hay que forzarlo tras hacerse visible.
-    setTimeout(function () { mapInstance.invalidateSize(); }, 0);
+    visibles.forEach(function (p) { els.mapaLista.appendChild(renderMiniCard(p)); });
+  }
+
+  // Al pasar por una tarjeta de la lista se resalta su pin (o el grupo que lo contiene).
+  function resaltarPin(p, on) {
+    var m = markersById[p.id];
+    if (!m) return;
+    var visible = markerLayer.getVisibleParent ? markerLayer.getVisibleParent(m) : m;
+    var el = visible && visible.getElement && visible.getElement();
+    if (el) el.classList.toggle('is-activo', on);
+  }
+
+  function renderMiniCard(p) {
+    var categoria = categoriasBySlug[p.categoriaSlug];
+    var perfilUrl = '/encuentra-tu-servicio/' + encodeURIComponent(p.slug) + '/';
+    var afiliado = V.esAfiliado(p);
+    var rating = V.formatRating(p.valoracion);
+    var servicio = cheapestServicio(p);
+    var fallback = V.avatarDataUri(p.nombre, { variant: 'cover', size: 160 });
+
+    var extra = [];
+    if (afiliado) {
+      if (rating.stars) extra.push(V.h('span', { class: 'mini-card-rating' }, ['★ ' + rating.text]));
+      var precio = servicio ? V.formatPrice(servicio.precioDesde) : null;
+      if (precio) extra.push(V.h('span', { class: 'mini-card-price' }, [precio]));
+      if (p.reserva && p.reserva.habilitada) extra.push(V.h('span', { class: 'mini-card-reserva' }, ['Reserva online']));
+    } else {
+      extra.push(V.h('span', {}, ['Ficha con información pública']));
+    }
+
+    return V.h('a', {
+      class: 'mini-card', href: perfilUrl,
+      onmouseenter: function () { resaltarPin(p, true); },
+      onmouseleave: function () { resaltarPin(p, false); },
+      onfocus: function () { resaltarPin(p, true); },
+      onblur: function () { resaltarPin(p, false); },
+      onclick: function () { V.track('view_professional', { professionalId: p.id, slug: p.slug, vista: 'mapa' }); }
+    }, [
+      V.h('img', {
+        src: p.imagenes.portada || p.imagenes.logo || fallback, alt: '', loading: 'lazy',
+        style: p.imagenes.portada && p.imagenes.enfoque ? ('object-position:' + p.imagenes.enfoque) : null,
+        onerror: function (e) { if (e.target.src !== fallback) e.target.src = fallback; }
+      }, []),
+      V.h('div', { class: 'mini-card-body' }, [
+        V.h('h3', {}, [p.nombre]),
+        V.h('p', { class: 'mini-card-meta' }, [(categoria ? categoria.nombre : '') + ' · ' + p.ciudad]),
+        V.h('p', { class: 'mini-card-extra' }, extra)
+      ])
+    ]);
   }
 
   function renderMapaPopup(p, rating) {

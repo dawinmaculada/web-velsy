@@ -16,7 +16,8 @@
   <meta property="og:url" content="https://velsy.es/encuentra-tu-servicio/" />
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 
   <script type="application/ld+json">
   {
@@ -98,6 +99,10 @@
   <section class="mkt-section" id="results-section">
     <div class="results-head">
       <h2 class="serif" id="results-title">Busca un servicio y descubre profesionales cerca de ti</h2>
+      <div class="vista-toggle" role="group" aria-label="Cambiar entre vista de lista y de mapa">
+        <button type="button" class="vista-toggle-btn" id="btn-vista-lista" aria-pressed="true">☰ Lista</button>
+        <button type="button" class="vista-toggle-btn" id="btn-vista-mapa" aria-pressed="false">🗺️ Mapa</button>
+      </div>
       <div class="results-controls" id="results-controls" hidden>
         <button type="button" class="btn-ghost" id="btn-filtros" aria-expanded="false" aria-controls="filtros-panel">Filtros</button>
         <label>
@@ -175,9 +180,20 @@
 
     <div id="results-grid" class="cards-grid" hidden></div>
 
-    <div id="results-mapa-wrap" class="resultados-mapa-wrap" hidden>
-      <h3 class="resultados-mapa-titulo">Profesionales en el mapa</h3>
-      <div id="results-mapa" class="resultados-mapa" role="application" aria-label="Mapa con la ubicación de los profesionales encontrados"></div>
+    <div id="vista-mapa" class="vista-mapa" hidden>
+      <aside class="vista-mapa-lista">
+        <form id="mapa-ir-form" class="mapa-ir-form" autocomplete="off">
+          <label for="mapa-ir-input" class="visually-hidden">Código postal o ciudad</label>
+          <input id="mapa-ir-input" type="text" placeholder="Código postal o ciudad" />
+          <button type="submit" class="btn btn-gold">Ir</button>
+          <button type="button" id="mapa-btn-ubicacion" class="btn-geoloc" title="Centrar el mapa en mi ubicación">📍</button>
+        </form>
+        <p id="mapa-msg" class="mapa-msg" role="status" aria-live="polite"></p>
+        <div id="mapa-lista" class="mapa-lista"></div>
+      </aside>
+      <div class="vista-mapa-map">
+        <div id="results-mapa" class="resultados-mapa" role="application" aria-label="Mapa de profesionales. Mueve o acerca el mapa para ver los negocios de cada zona."></div>
+      </div>
     </div>
   </section>
 
@@ -195,8 +211,9 @@
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
   <script src="common.js?v=7"></script>
   <script src="booking-service.js?v=6"></script>
-  <script src="search.js?v=6"></script>
+  <script src="search.js?v=7"></script>
 </body>
 </html>
