@@ -313,6 +313,18 @@ img { display: block; max-width: 100%; }
 .map-popup .btn { display: block; text-align: center; font-size: .82rem; padding: .5rem .8rem; text-decoration: none; }
 .leaflet-popup-content-wrapper { border-radius: 10px; }
 
+/* ── Ficha: "Otros negocios cerca" (solo en las fichas generadas) ───── */
+.cercanos { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+.cercanos h2 { font-size: 1.15rem; color: var(--text); margin-bottom: 1rem; }
+.cercanos-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .6rem; }
+.cercanos-list li {
+  display: flex; flex-direction: column; gap: .15rem; padding: .75rem 1rem;
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+}
+.cercanos-list a { color: var(--text); font-weight: 600; text-decoration: none; }
+.cercanos-list a:hover { color: var(--gold); }
+.cercanos-list span { font-size: .8rem; color: var(--text-muted); }
+
 .categoria-chips { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin-top: 1.75rem; }
 .categoria-chip {
   display: inline-flex; align-items: center; gap: .4rem; background: var(--card); border: 1px solid var(--border);

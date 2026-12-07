@@ -39,6 +39,9 @@
   }
 
   var slug = getSlugFromUrl();
+  // true en las fichas generadas por herramientas/generar-fichas.js, que ya traen
+  // el contenido y los datos estructurados escritos en el HTML.
+  var esEstatica = !!document.querySelector('#profile-content[data-estatico]');
 
   var els = {
     loading: document.getElementById('state-loading'),
@@ -83,12 +86,15 @@
       if (!p) { showNotFound(); return; }
       render(p, tratamientosBySlug, categoriasBySlug);
     }).catch(function () {
-      showNotFound();
+      // Si la ficha ya venía escrita en el HTML (páginas generadas por
+      // herramientas/generar-fichas.js), un fallo de red no la oculta.
+      if (!esEstatica) showNotFound();
     });
   }
 
   function showNotFound() {
     els.loading.hidden = true;
+    els.content.hidden = true;
     els.notfound.hidden = false;
   }
 
@@ -111,7 +117,7 @@
       robots.content = 'noindex, nofollow';
       document.head.appendChild(robots);
       els.demoBanner.hidden = false;
-    } else {
+    } else if (!document.getElementById('schema-negocio')) {
       injectSchema(p, categoria);
     }
 
@@ -124,6 +130,7 @@
       style: p.imagenes.enfoque ? ('object-position:' + p.imagenes.enfoque) : null
     }, []);
     V.withImageFallback(coverImg, p.nombre, 'cover');
+    els.cover.innerHTML = '';
     els.cover.appendChild(coverImg);
     if (esLogoComoPortada) els.cover.classList.add('is-contained');
 

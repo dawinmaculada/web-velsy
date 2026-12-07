@@ -19,7 +19,8 @@ añadir, editar, ocultar o destacar un profesional.**
 5. En `servicios`, cada servicio debe referenciar uno de esos mismos `tratamientoSlug`, con su propio nombre, descripción, precio (`precioDesde`) y duración en minutos (`duracionMin`).
 6. Sube las fotos del negocio (ver "Cambiar imágenes" más abajo) o deja `"logo": null` y `"portada": null` si todavía no tienes fotos — la web generará automáticamente un icono con las iniciales del negocio, nunca se verá una imagen rota.
 7. Guarda el archivo.
-8. Sube `data/profesionales.json` a Hostinger (sustituyendo al anterior) y recarga la web.
+8. **Regenera las fichas y el sitemap**: abre una terminal en la carpeta raíz del proyecto (`web velsy/`) y ejecuta `node herramientas/generar-fichas.js`. Ver "Fichas para Google y sitemap" más abajo.
+9. Sube a Hostinger `data/profesionales.json`, la carpeta nueva `encuentra-tu-servicio/{slug}/` que ha creado el script, `sitemap.xml` (en la raíz de la web) y recarga la web.
 
 El profesional aparecerá automáticamente en los resultados de búsqueda y tendrá
 su propia ficha en `https://velsy.es/encuentra-tu-servicio/{slug}/`.
@@ -108,16 +109,47 @@ encuentra-tu-servicio/
     └── perfil.js               Lógica de la ficha
 ```
 
-No existe (ni debe crearse) un archivo `.html` por cada profesional: todos
-comparten la misma plantilla `perfil/index.html`, que se rellena con los datos
-de `profesionales.json` según el `slug` de la URL.
+Además, junto a esas carpetas hay **una carpeta por cada ficha**
+(`encuentra-tu-servicio/{slug}/index.html`). No se crean ni se editan a mano:
+las genera `herramientas/generar-fichas.js` a partir de `perfil/index.html` y
+`profesionales.json` (ver "Fichas para Google y sitemap").
 
 ## Cómo funcionan las URLs de ficha
 
 La URL pública de una ficha es `https://velsy.es/encuentra-tu-servicio/{slug}/`.
-Por dentro, el archivo `.htaccess` de esta carpeta reescribe esa URL hacia
-`perfil/index.html?slug={slug}` sin que el visitante lo note (Hostinger
-soporta esto de forma nativa, sin Node ni servidor adicional).
+Si existe la carpeta generada `encuentra-tu-servicio/{slug}/`, Hostinger sirve
+su `index.html` directamente. Si no existe (por ejemplo, un negocio recién
+añadido para el que aún no se ha ejecutado el script), el `.htaccess` reescribe
+esa URL hacia `perfil/index.html?slug={slug}` sin que el visitante lo note, y
+la ficha se ve igual, solo que Google la indexa peor.
+
+## Fichas para Google y sitemap
+
+Para que Google encuentre e indexe bien cada ficha (también las de los negocios
+no afiliados), cada una tiene su propia página con el título, la descripción,
+los datos del negocio para Google (schema.org: dirección, teléfono, horario…)
+y el contenido ya escritos en el HTML, sin depender de JavaScript. Al abrirla,
+`perfil.js` sigue funcionando igual (fotos, mapa, reservas, "Reclama esta ficha").
+Cada ficha incluye al final "Otros negocios cerca", con enlaces a las fichas
+más próximas, que ayuda a Google a descubrirlas todas.
+
+**Cada vez que cambies `data/profesionales.json` (o `perfil/index.html`)**:
+
+1. En una terminal, desde la carpeta raíz del proyecto (`web velsy/`):
+   `node herramientas/generar-fichas.js`
+2. El script dice cuántas fichas son nuevas, cuáles han cambiado y si ha
+   borrado alguna (las de negocios desactivados o eliminados).
+3. Sube a Hostinger `sitemap.xml` (raíz de la web) y las carpetas de las fichas
+   nuevas o modificadas dentro de `encuentra-tu-servicio/`. Si ha borrado
+   alguna carpeta, bórrala también en Hostinger. Si dudas, sube todas.
+
+El script no toca la carpeta `herramientas/`, que no hay que subir a Hostinger.
+Los negocios de demostración (`"esDemo": true`) no tienen ficha generada ni van
+en el sitemap. `sitemap.xml` se genera entero desde el script: si hay que añadir
+una página fija nueva del sitio, se añade a la lista `PAGINAS_FIJAS` del script.
+
+Para ver en Google qué fichas están indexadas, da de alta `velsy.es` en
+Google Search Console y envía `https://velsy.es/sitemap.xml` en "Sitemaps".
 
 Si alguna vez pruebas la web en tu ordenador con la extensión **Live Server**
 de VS Code, esa reescritura NO funcionará (Live Server no lee `.htaccess`).
@@ -190,11 +222,8 @@ llevará marcado SEO de negocio real.
 
 ## Limitación conocida
 
-Al ser una web 100% estática sin generación previa, las etiquetas de SEO/Open
-Graph de cada ficha de profesional se rellenan con JavaScript **después** de
-cargar la página. Google la indexa bien (ejecuta JavaScript), pero algunas
-redes sociales que no ejecutan JavaScript al generar la vista previa de un
-enlace compartido (algunos rastreadores de mensajería) podrían mostrar el
-título/imagen genéricos en vez de los del profesional concreto. Si esto llega
-a ser un problema, la solución es generar esas páginas con un pequeño script
-de pre-renderizado antes de subirlas — no requiere rehacer la interfaz.
+Las fichas generadas solo están al día si se ha ejecutado
+`node herramientas/generar-fichas.js` después del último cambio en
+`profesionales.json`. Si se olvida, la ficha se sigue viendo bien para los
+visitantes (perfil.js la redibuja con los datos nuevos), pero Google y las
+vistas previas al compartir el enlace verán los datos antiguos.
