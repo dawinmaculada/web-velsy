@@ -34,9 +34,9 @@ const HOY = new Date().toISOString().slice(0, 10);
 // Páginas fijas del sitio que también van en el sitemap.
 const PAGINAS_FIJAS = [
   { loc: '/', changefreq: 'weekly', priority: '1.0' },
-  { loc: '/clinicaestetica', changefreq: 'weekly', priority: '0.8' },
-  { loc: '/osteopatia', changefreq: 'weekly', priority: '0.8' },
-  { loc: '/peluqueria', changefreq: 'weekly', priority: '0.8' },
+  { loc: '/clinicaestetica/', changefreq: 'weekly', priority: '0.8' },
+  { loc: '/osteopatia/', changefreq: 'weekly', priority: '0.8' },
+  { loc: '/peluqueria/', changefreq: 'weekly', priority: '0.8' },
   { loc: '/encuentra-tu-servicio/', changefreq: 'weekly', priority: '0.9' }
 ];
 
