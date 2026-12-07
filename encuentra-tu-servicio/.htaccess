@@ -11,6 +11,10 @@
   RewriteEngine On
   RewriteBase /encuentra-tu-servicio/
 
+  # www.velsy.es -> velsy.es (las reglas de la raíz no se aplican dentro de esta carpeta)
+  RewriteCond %{HTTP_HOST} ^www\.velsy\.es$ [NC]
+  RewriteRule ^ https://velsy.es%{REQUEST_URI} [R=301,L]
+
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^([a-z0-9-]+)/?$ perfil/index.html?slug=$1 [QSA,L]
