@@ -130,6 +130,8 @@ img { display: block; max-width: 100%; }
 
 /* ── Secciones genéricas ─────────────────────────────────────────────── */
 .mkt-section { padding: clamp(2.5rem, 5vw, 4rem) clamp(1.25rem, 5vw, 3rem); max-width: 1180px; margin: 0 auto; }
+/* La cabecera de resultados (con Lista/Mapa) va pegada al buscador de arriba. */
+#results-section { padding-top: .5rem; }
 .mkt-section h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); color: var(--text); margin-bottom: .3rem; }
 .mkt-section > p.section-sub { color: var(--text-muted); margin-bottom: 1.75rem; font-size: .95rem; }
 
